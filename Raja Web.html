@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- براؤزر ٹیب کا عنوان -->
+  <title>Raja Amir - IT Portfolio &amp; Admin/Editor Control</title>
+  <!-- Tailwind CSS: ڈیزائن اور لے آؤٹ کے لیے -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome: آئیکونز کے لیے -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap');
+
+    /* صفحے کا بنیادی بیک گراؤنڈ اور ٹیکسٹ کلر */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #070b14;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* اردو تحریر کے لیے فونٹ اور دائیں سے بائیں سمت */
+    .urdu-text {
+      font-family: 'Noto Nastaliq Urdu', 'Inter', sans-serif;
+      line-height: 2.1;
+      direction: rtl;
+    }
+
+    /* آہستہ آہستہ رنگ بدلنے کی اینیمیشن (Hue Rotation) */
+    @keyframes hueShiftSlow {
+      0% { filter: hue-rotate(0deg); }
+      50% { filter: hue-rotate(180deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    /* 3D دائرے کے گھومنے کی اینیمیشن (11s رفتار؛ کم یا زیادہ کر کے اسپیڈ بدل سکتے ہیں) */
+    @keyframes coinSpinSlow {
+      0% { transform: rotateY(0deg); }
+      45% { transform: rotateY(180deg); }
+      50% { transform: rotateY(180deg); }
+      95% { transform: rotateY(360deg); }
+      100% { transform: rotateY(360deg); }
+    }
+
+    /* رنگ بدلنے والی کلاس */
+    .color-cycle-slow {
+      animation: hueShiftSlow 14s linear infinite;
+    }
+
+    /* 3D گہرائی (Perspective) کے لیے کنٹینر */
+    .coin-scene {
+      perspective: 1100px;
+    }
+
+    /* گھومنے والا 3D سکہ/دائرہ */
+    .coin-3d {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      animation: coinSpinSlow 11s ease-in-out infinite;
+    }
+
+    /* ماؤس لانے یا کلک کر کے روکنے (Pause) کی حالت */
+    .coin-scene:hover .coin-3d,
+    .coin-scene.paused .coin-3d {
+      animation-play-state: paused;
+    }
+
+    /* دائرے کے ہر رخ (سامنے اور پیچھے) کی مشترکہ اسٹائلنگ */
+    .coin-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* دائرے کی سامنے والی سائیڈ (Raja Amir) */
+    .coin-front {
+      transform: rotateY(0deg);
+      background: radial-gradient(circle at 30% 25%, rgba(34, 211, 238, 0.22), rgba(15, 23, 42, 0.96) 70%);
+      border: 2px solid rgba(34, 211, 238, 0.55);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.25), inset 0 0 20px rgba(168, 85, 247, 0.18);
+    }
+
+    /* دائرے کی پچھلی سائیڈ (WhatsApp Direct) - الٹا نہ دکھنے کے لیے 180deg روٹیٹ */
+    .coin-back {
+      transform: rotateY(180deg);
+      background: radial-gradient(circle at 30% 25%, rgba(16, 185, 129, 0.24), rgba(15, 23, 42, 0.96) 70%);
+      border: 2px solid rgba(52, 211, 153, 0.65);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.28), inset 0 0 20px rgba(34, 211, 238, 0.16);
+    }
+
+    /* اوپر ٹیب پٹی میں فعال (Active) بٹن کا اسٹائل */
+    .tab-btn.active {
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 6px 20px -4px rgba(37, 99, 235, 0.55);
+    }
+
+    /* شیشے جیسا شفاف کارڈ اسٹائل (Glassmorphism) */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- اوپری ہیڈر: لوگو، رول بیج، واٹس ایپ اور Admin/Editor بٹن -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- ہیڈر کا چھوٹا 3D گھومتا ہوا لوگو -->
+        <div class="w-11 h-11 coin-scene color-cycle-slow" title="Raja Amir / WhatsApp">
+          <div class="coin-3d">
+            <div class="coin-face coin-front text-xs font-extrabold tracking-tight text-cyan-300">
+              RA
+            </div>
+            <div class="coin-face coin-back text-emerald-300">
+              <i class="fa-brands fa-whatsapp text-base"></i>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-white">Raja Amir</h1>
+            <!-- موجودہ صارف کا رول دکھانے والا بیج (Visitor / Master Admin / Editor) -->
+            <span id="roleBadge" class="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+              Visitor
+            </span>
+          </div>
+          <p class="text-xs text-cyan-400">www.rajaamirfans.com</p>
+        </div>
+      </div>
+
+      <!-- ہیڈر کے دائیں طرف کے بٹن -->
+      <div class="flex items-center gap-2">
+        <a id="headerWhatsappLink" href="https://wa.me/923000000000" target="_blank" rel="noopener noreferrer"
+           class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-brands fa-whatsapp text-sm"></i>
+          <span class="hidden sm:inline">WhatsApp</span>
+        </a>
+
+        <!-- لاگ ان ماڈل کھولنے والا بٹن -->
+        <button id="openAuthBtn" onclick="openAuthModal()"
+                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-user-shield"></i>
+          <span id="authBtnText">Admin / Editor</span>
+        </button>
+
+        <!-- لاگ آؤٹ بٹن (صرف لاگ ان ہونے پر نظر آتا ہے) -->
+        <button id="logoutBtn" onclick="logoutUser()"
+                class="hidden px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ٹیب پٹی: جاوا اسکرپٹ کے ذریعے ٹیبز یہاں بنتے ہیں -->
+    <div class="border-t border-slate-800/70 bg-slate-900/60">
+      <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+        <nav id="tabStrip" class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 flex-1"></nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- مرکزی مواد -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- ہیرو سیکشن: تعارف، چھوٹا Menu بٹن، اور بڑا 3D گھومتا ہوا دائرہ -->
+    <section class="glass-card rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-cyan-300 text-xs font-medium">
+            <i class="fa-solid fa-microchip"></i>
+            <span>IT Infrastructure • CCTV • Networking • Web &amp; Bio-Data</span>
+          </div>
+
+          <h2 id="heroTitle" class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Raja Amir — IT Specialist &amp; Digital Hub
+          </h2>
+
+          <p id="heroSubtitle" class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Complete IT Bio-Data, CCTV surveillance solutions, internet &amp; network engineering, software/web links, and role-based Admin/Editor management.
+          </p>
+
+          <p class="urdu-text text-cyan-200/90 text-sm sm:text-base">
+            مکمل آئی ٹی بائیو ڈیٹا، سی سی ٹی وی کیمرہ سسٹمز، انٹرنیٹ نیٹ ورکنگ اور لنکس تک رسائی کے لیے مینیو یا اوپر ٹیب پٹی استعمال کریں۔
+          </p>
+
+          <!-- چھوٹا اور کمپیکٹ Menu بٹن (سائز کم کرنے کے لیے px / py یا text کلاسز بدلی جا سکتی ہیں) -->
+          <div class="relative pt-1">
+            <button id="iconicMenuBtn" type="button" onclick="toggleStylishMenu(event)"
+                    class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-semibold text-xs shadow-md shadow-blue-600/25 transition cursor-pointer">
+              <span class="w-5 h-5 rounded-md bg-white/15 flex items-center justify-center group-hover:rotate-90 transition-transform duration-300">
+                <i class="fa-solid fa-bars text-[11px]"></i>
+              </span>
+              <span>Menu</span>
+              <i id="menuChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
+            </button>
+
+            <!-- کلک کرنے پر کھلنے والا اسٹائلش مینیو پینل -->
+            <div id="stylishMenuPanel"
+                 class="hidden mt-3 w-full max-w-2xl rounded-2xl bg-slate-900/95 border border-cyan-500/30 shadow-2xl shadow-black/70 p-4 z-30">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
+                <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
+                  <i class="fa-solid fa-grid-2"></i>
+                  <span>Select Section or Quick Link</span>
+                </div>
+                <button type="button" onclick="closeStylishMenu()" class="text-slate-400 hover:text-white text-xs cursor-pointer">
+                  <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+              </div>
+              <!-- مینیو آئٹمز جاوا اسکرپٹ سے آتے ہیں -->
+              <div id="stylishMenuGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D گھومتا ہوا دائرہ: سامنے Raja Amir اور پیچھے WhatsApp + نمبر -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center">
+          <div id="heroCoinBox" class="w-56 h-56 sm:w-64 sm:h-64 coin-scene color-cycle-slow select-none"
+               title="Hover or click to pause/open WhatsApp">
+            <div class="coin-3d">
+              <!-- سامنے کا رخ -->
+              <div class="coin-face coin-front p-5">
+                <span class="text-[11px] uppercase tracking-widest text-cyan-300/90 font-semibold mb-1">
+                  IT Portfolio
+                </span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                  Raja Amir
+                </div>
+                <div class="mt-2 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-[11px] font-semibold text-cyan-200">
+                  rajaamirfans.com
+                </div>
+                <div class="mt-2 text-[11px] text-slate-300/90">
+                  CCTV • Network • Web
+                </div>
+              </div>
+
+              <!-- پچھلا رخ (WhatsApp Direct) -->
+              <div class="coin-face coin-back p-5">
+                <div class="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center mb-2">
+                  <i class="fa-brands fa-whatsapp text-2xl text-emerald-300"></i>
+                </div>
+                <div class="text-xs uppercase tracking-wider font-bold text-emerald-300">
+                  WhatsApp Direct
+                </div>
+                <a id="coinWhatsappLink" href="https://wa.me/923000000000" target="_blank" rel="noopener noreferrer"
+                   class="mt-1.5 text-sm sm:text-base font-extrabold text-white hover:text-emerald-200 underline decoration-emerald-400/60 break-all">
+                  +92 300 0000000
+                </a>
+                <span class="mt-2 text-[11px] text-emerald-200/80">
+                  Tap to Chat
+                </span>
+              </div>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-slate-400 text-center">
+            Slow 3D rotation &amp; color shift • Front: <span class="text-cyan-300 font-medium">Raja Amir</span> • Back: <span class="text-emerald-300 font-medium">WhatsApp</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- منتخب ٹیب کے کارڈز اور تفصیلات یہاں نظر آتی ہیں -->
+    <section id="activeTabSection" class="space-y-5"></section>
+
+    <!-- Admin اور Editor کنٹرول پینل -->
+    <section id="workspaceSection" class="hidden glass-card rounded-2xl p-5 sm:p-6 border border-indigo-500/30 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <h3 id="workspaceTitle" class="text-xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-indigo-400"></i>
+            <span>Control Panel</span>
+          </h3>
+          <p id="workspaceDesc" class="text-xs sm:text-sm text-slate-400 mt-0.5"></p>
+        </div>
+        <span id="currentUserEmailBadge" class="text-xs px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-medium"></span>
+      </div>
+
+      <!-- Admin اور Editor دونوں کے لیے: نیا کارڈ یا لنک شامل کرنے کا فارم -->
+      <div class="bg-slate-900/80 rounded-xl p-4 sm:p-5 border border-slate-800 space-y-4">
+        <h4 class="text-sm font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-2">
+          <i class="fa-solid fa-circle-plus"></i>
+          <span>Add Content Card &amp; Link (Admin &amp; Editor)</span>
+        </h4>
+        <form id="addCardForm" onsubmit="handleAddCard(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Target Tab</label>
+            <select id="cardTabSelect" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Card Title</label>
+            <input id="cardTitleInput" type="text" required placeholder="e.g. Hikvision NVR Setup"
+                   class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Link URL (Optional)</label>
+            <input id="cardLinkInput" type="url" placeholder="https://example.com or https://wa.me/..."
+                   class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Link Button Label</label>
+            <input id="cardLinkLabelInput" type="text" placeholder="Open Link"
+                   class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div class="md:col-span-2 lg:col-span-3">
+            <label class="block text-xs text-slate-400 mb-1">Description / Details</label>
+            <input id="cardDescInput" type="text" required placeholder="Enter technical details, specifications, or bio-data note..."
+                   class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit"
+                    class="w-full py-2.5 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition cursor-pointer">
+              <i class="fa-solid fa-plus mr-1"></i> Save Card
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- صرف Master Admin کے لیے اختیارات -->
+      <div id="adminOnlyPanel" class="hidden space-y-6">
+        <!-- ٹیبز بنانے، لنک لگانے اور ڈیلیٹ کرنے کا حصہ -->
+        <div class="bg-slate-900/80 rounded-xl p-4 sm:p-5 border border-amber-500/25 space-y-4">
+          <h4 class="text-sm font-bold text-amber-300 uppercase tracking-wider flex items-center gap-2">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>Top Tab Bar &amp; Tab Links (Master Admin Only)</span>
+          </h4>
+          <form id="addTabForm" onsubmit="handleAddTab(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Tab Label</label>
+              <input id="newTabLabel" type="text" required placeholder="e.g. Cloud &amp; Servers"
+                     class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">FontAwesome Icon Class</label>
+              <input id="newTabIcon" type="text" value="fa-solid fa-server" placeholder="fa-solid fa-server"
+                     class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Direct External Link (Optional)</label>
+              <input id="newTabUrl" type="url" placeholder="Leave empty for section tab"
+                     class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            </div>
+            <div class="flex items-end">
+              <button type="submit"
+                      class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold transition cursor-pointer">
+                <i class="fa-solid fa-folder-plus mr-1"></i> Add Tab
+              </button>
+            </div>
+          </form>
+
+          <div id="adminTabList" class="flex flex-wrap gap-2 pt-2"></div>
+        </div>
+
+        <!-- واٹس ایپ نمبر تبدیل کرنے کا حصہ -->
+        <div class="bg-slate-900/80 rounded-xl p-4 sm:p-5 border border-emerald-500/25 space-y-4">
+          <h4 class="text-sm font-bold text-emerald-300 uppercase tracking-wider flex items-center gap-2">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>WhatsApp Number &amp; Profile Settings (Master Admin Only)</span>
+          </h4>
+          <form onsubmit="handleSaveSettings(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Display Number (e.g. +92 300 1234567)</label>
+              <input id="settingWaDisplay" type="text" required
+                     class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">WhatsApp Digits Only (e.g. 923001234567)</label>
+              <input id="settingWaDigits" type="text" required
+                     class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            </div>
+            <div class="flex items-end">
+              <button type="submit"
+                      class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition cursor-pointer">
+                <i class="fa-solid fa-check mr-1"></i> Update WhatsApp
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ایڈیٹرز شامل یا ختم کرنے کا حصہ -->
+        <div class="bg-slate-900/80 rounded-xl p-4 sm:p-5 border border-purple-500/25 space-y-4">
+          <h4 class="text-sm font-bold text-purple-300 uppercase tracking-wider flex items-center gap-2">
+            <i class="fa-solid fa-users-gear"></i>
+            <span>Manage Editors (Master Admin Only)</span>
+          </h4>
+          <form onsubmit="handleAddEditor(event)" class="flex flex-col sm:flex-row gap-3">
+            <input id="newEditorEmail" type="email" required placeholder="editor@example.com"
+                   class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            <button type="submit"
+                    class="py-2.5 px-5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold transition cursor-pointer">
+              <i class="fa-solid fa-user-plus mr-1"></i> Grant Editor Access
+            </button>
+          </form>
+          <div id="editorsList" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- فوٹر -->
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-5 px-4 text-center text-xs text-slate-400">
+    <p>© <span id="yearSpan"></span> <strong class="text-slate-200">Raja Amir</strong> — <span class="text-cyan-400">www.rajaamirfans.com</span> • Admin &amp; Editor Controlled IT Portal</p>
+  </footer>
+
+  <!-- لاگ ان ماڈل ونڈو -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-key text-indigo-400"></i>
+          <span>Admin / Editor Sign In</span>
+        </h3>
+        <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400 leading-relaxed">
+        First registered email becomes <strong class="text-amber-300">Master Admin</strong>. Emails added by Admin sign in as <strong class="text-purple-300">Editor</strong> (content &amp; links only).
+      </p>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Email Address</label>
+          <input id="loginEmailInput" type="email" required placeholder="admin@rajaamirfans.com"
+                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Access Passcode</label>
+          <input id="loginPassInput" type="password" required placeholder="Enter passcode"
+                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white" />
+        </div>
+        <button type="submit"
+                class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition cursor-pointer">
+          Continue
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
+        <button type="button" onclick="quickDemoLogin('admin')"
+                class="flex-1 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold cursor-pointer">
+          Demo: Master Admin
+        </button>
+        <button type="button" onclick="quickDemoLogin('editor')"
+                class="flex-1 py-2 px-3 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-xs font-semibold cursor-pointer">
+          Demo: Editor
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // براؤزر کے localStorage میں ڈیٹا محفوظ رکھنے کی کلید
+    const STORAGE_KEY = 'raja_amir_it_portal_v1';
+
+    // ویب سائٹ کا ابتدائی ڈیٹا: ٹیبز، کارڈز، واٹس ایپ نمبر، اور رولز یہاں طے ہوتے ہیں
+    const defaultState = {
+      masterAdminEmail: null,
+      editors: [],
+      session: null,
+      whatsapp: {
+        display: '+92 300 0000000',
+        digits: '923000000000'
+      },
+      activeTabId: 'bio-data',
+      tabs: [
+        { id: 'bio-data', label: 'IT Bio-Data', icon: 'fa-solid fa-id-card', externalUrl: '' },
+        { id: 'cctv', label: 'CCTV & Security', icon: 'fa-solid fa-video', externalUrl: '' },
+        { id: 'internet', label: 'Internet & Network', icon: 'fa-solid fa-wifi', externalUrl: '' },
+        { id: 'web-links', label: 'Web & Links', icon: 'fa-solid fa-link', externalUrl: '' },
+        { id: 'support', label: 'IT Support', icon: 'fa-solid fa-screwdriver-wrench', externalUrl: '' }
+      ],
+      cards: [
+        {
+          id: 'c1',
+          tabId: 'bio-data',
+          title: 'Raja Amir — IT Profile & Bio-Data',
+          desc: 'Experienced IT specialist covering surveillance systems, ISP/LAN/Wi-Fi networking, hardware/software troubleshooting, and web deployment.',
+          linkUrl: 'https://www.rajaamirfans.com',
+          linkLabel: 'Visit Domain'
+        },
+        {
+          id: 'c2',
+          tabId: 'cctv',
+          title: 'IP & Analog HD Camera Systems',
+          desc: 'DVR/NVR setup, night-vision camera placement, mobile remote viewing configuration, and storage optimization.',
+          linkUrl: '',
+          linkLabel: 'View Details'
+        },
+        {
+          id: 'c3',
+          tabId: 'internet',
+          title: 'Routing, Wi-Fi & Load Balancing',
+          desc: 'Multi-WAN setup, MikroTik / router configuration, access point coverage, bandwidth control, and uptime monitoring.',
+          linkUrl: '',
+          linkLabel: 'Network Specs'
+        },
+        {
+          id: 'c4',
+          tabId: 'web-links',
+          title: 'GitHub Pages & Custom Domain (.com)',
+          desc: 'Static site hosting on GitHub Pages and connecting custom domains like www.rajaamirfans.com.',
+          linkUrl: 'https://github.com',
+          linkLabel: 'Open GitHub'
+        },
+        {
+          id: 'c5',
+          tabId: 'support',
+          title: 'System Maintenance & Remote Help',
+          desc: 'OS installation, driver & utility setup, printer/file sharing, and preventive IT maintenance.',
+          linkUrl: '',
+          linkLabel: 'Request Support'
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    // محفوظ شدہ ڈیٹا لوڈ کرنے کا فنکشن
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          whatsapp: { ...defaultState.whatsapp, ...(parsed.whatsapp || {}) },
+          tabs: Array.isArray(parsed.tabs) && parsed.tabs.length ? parsed.tabs : structuredClone(defaultState.tabs),
+          cards: Array.isArray(parsed.cards) ? parsed.cards : structuredClone(defaultState.cards),
+          editors: Array.isArray(parsed.editors) ? parsed.editors : []
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    // موجودہ اسٹیٹ کو localStorage میں محفوظ کرنے کا فنکشن
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // XSS سے بچاؤ کے لیے ٹیکسٹ کو محفوظ (Escape) کرنے کا فنکشن
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // صرف http:// یا https:// لنکس کی اجازت دینے کا فنکشن
+    function sanitizeUrl(url) {
+      if (!url) return '';
+      const trimmed = url.trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return '';
+    }
+
+    // اسٹائلش مینیو کھولنے اور بند کرنے کا فنکشن
+    function toggleStylishMenu(e) {
+      e.stopPropagation();
+      const panel = document.getElementById('stylishMenuPanel');
+      const chevron = document.getElementById('menuChevron');
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        renderStylishMenuItems();
+        panel.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+      } else {
+        panel.classList.add('hidden');
+        chevron.classList.remove('rotate-180');
+      }
+    }
+
+    // مینیو بند کرنے کا فنکشن
+    function closeStylishMenu() {
+      document.getElementById('stylishMenuPanel').classList.add('hidden');
+      document.getElementById('menuChevron').classList.remove('rotate-180');
+    }
+
+    // مینیو سے باہر کلک کرنے پر اسے خودکار بند کرنے کا لسنر
+    document.addEventListener('click', (e) => {
+      const panel = document.getElementById('stylishMenuPanel');
+      const btn = document.getElementById('iconicMenuBtn');
+      if (panel && !panel.classList.contains('hidden') && !panel.contains(e.target) && !btn.contains(e.target)) {
+        closeStylishMenu();
+      }
+    });
+
+    // مینیو کے اندر ٹیبز اور لنکس کے بٹن رینڈر کرنے کا فنکشن
+    function renderStylishMenuItems() {
+      const grid = document.getElementById('stylishMenuGrid');
+      grid.innerHTML = state.tabs.map((tab) => {
+        const safeExt = sanitizeUrl(tab.externalUrl);
+        if (safeExt) {
+          return `
+            <a href="${escapeHtml(safeExt)}" target="_blank" rel="noopener noreferrer" onclick="closeStylishMenu()"
+               class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-400/50 text-left transition">
+              <span class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-white">
+                <i class="${escapeHtml(tab.icon || 'fa-solid fa-folder')} text-cyan-400"></i>
+                <span>${escapeHtml(tab.label)}</span>
+              </span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-cyan-300"></i>
+            </a>
+          `;
+        }
+        const isActive = state.activeTabId === tab.id;
+        return `
+          <button type="button" onclick="selectTab('${escapeHtml(tab.id)}'); closeStylishMenu();"
+                  class="flex items-center justify-between gap-2 p-3 rounded-xl ${isActive ? 'bg-blue-600/30 border-blue-400/60 text-white' : 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 text-slate-200'} border text-left transition cursor-pointer">
+            <span class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+              <i class="${escapeHtml(tab.icon || 'fa-solid fa-folder')} text-cyan-400"></i>
+              <span>${escapeHtml(tab.label)}</span>
+            </span>
+            <i class="fa-solid fa-chevron-right text-[11px] text-slate-400"></i>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ٹیب منتخب کرنے یا بیرونی لنک کھولنے کا فنکشن
+    function selectTab(tabId) {
+      const tab = state.tabs.find((t) => t.id === tabId);
+      if (!tab) return;
+      const safeExt = sanitizeUrl(tab.externalUrl);
+      if (safeExt) {
+        window.open(safeExt, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      state.activeTabId = tabId;
+      saveState();
+      renderAll();
+    }
+
+    // اوپر ٹیب پٹی رینڈر کرنے کا فنکشن
+    function renderTabStrip() {
+      const strip = document.getElementById('tabStrip');
+      strip.innerHTML = state.tabs.map((tab) => {
+        const isActive = state.activeTabId === tab.id;
+        const safeExt = sanitizeUrl(tab.externalUrl);
+        if (safeExt) {
+          return `
+            <a href="${escapeHtml(safeExt)}" target="_blank" rel="noopener noreferrer"
+               class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white bg-slate-800/70 hover:bg-slate-800 border border-slate-700/70 flex items-center gap-2 transition">
+              <i class="${escapeHtml(tab.icon || 'fa-solid fa-link')} text-cyan-400"></i>
+              <span>${escapeHtml(tab.label)}</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-75"></i>
+            </a>
+          `;
+        }
+        return `
+          <button type="button" onclick="selectTab('${escapeHtml(tab.id)}')"
+                  class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold ${isActive ? 'active' : 'text-slate-300 hover:text-white bg-slate-800/70 hover:bg-slate-800'} flex items-center gap-2 transition cursor-pointer">
+            <i class="${escapeHtml(tab.icon || 'fa-solid fa-folder')}"></i>
+            <span>${escapeHtml(tab.label)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // موجودہ ٹیب کے کارڈز اور لنکس دکھانے کا فنکشن
+    function renderActiveTabSection() {
+      const container = document.getElementById('activeTabSection');
+      const currentTab = state.tabs.find((t) => t.id === state.activeTabId) || state.tabs[0];
+      const tabCards = state.cards.filter((c) => c.tabId === currentTab.id);
+      const canModifyCard = Boolean(state.session && (state.session.role === 'admin' || state.session.role === 'editor'));
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+            <i class="${escapeHtml(currentTab.icon || 'fa-solid fa-folder-open')} text-cyan-400"></i>
+            <span>${escapeHtml(currentTab.label)}</span>
+          </h3>
+          <span class="text-xs text-slate-400">${tabCards.length} item(s)</span>
+        </div>
+
+        ${tabCards.length === 0 ? `
+          <div class="glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">
+            No items added in <strong class="text-slate-200">${escapeHtml(currentTab.label)}</strong> yet.
+          </div>
+        ` : `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${tabCards.map((card) => {
+              const safeUrl = sanitizeUrl(card.linkUrl);
+              return `
+                <article class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-cyan-500/40 transition">
+                  <div class="space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <h4 class="text-base font-bold text-white">${escapeHtml(card.title)}</h4>
+                      ${canModifyCard ? `
+                        <button type="button" onclick="deleteCard('${escapeHtml(card.id)}')" title="Delete Card"
+                                class="text-rose-400 hover:text-rose-300 text-xs px-2 py-1 rounded-lg bg-rose-500/10 cursor-pointer">
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
+                      ` : ''}
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(card.desc)}</p>
+                  </div>
+                  ${safeUrl ? `
+                    <div>
+                      <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer"
+                         class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-semibold transition">
+                        <span>${escapeHtml(card.linkLabel || 'Open Link')}</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                      </a>
+                    </div>
+                  ` : ''}
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    // ہیڈر اور 3D دائرے کے واٹس ایپ نمبر و لنک کو ہم آہنگ کرنے کا فنکشن
+    function syncWhatsappLinks() {
+      const cleanDigits = (state.whatsapp.digits || '923000000000').replace(/\D/g, '') || '923000000000';
+      const displayText = state.whatsapp.display || '+92 300 0000000';
+      const waHref = `https://wa.me/${cleanDigits}`;
+
+      document.getElementById('headerWhatsappLink').href = waHref;
+      const coinLink = document.getElementById('coinWhatsappLink');
+      coinLink.href = waHref;
+      coinLink.textContent = displayText;
+
+      const dispInput = document.getElementById('settingWaDisplay');
+      const digInput = document.getElementById('settingWaDigits');
+      if (dispInput) dispInput.value = displayText;
+      if (digInput) digInput.value = cleanDigits;
+    }
+
+    // لاگ ان ماڈل کھولنے اور بند کرنے کے فنکشنز
+    function openAuthModal() {
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    // ای میل کے ذریعے Master Admin یا Editor کے طور پر سائن ان کرنے کا فنکشن
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmailInput').value.trim().toLowerCase();
+      if (!email) return;
+
+      let role = null;
+      if (!state.masterAdminEmail) {
+        state.masterAdminEmail = email;
+        role = 'admin';
+      } else if (state.masterAdminEmail.toLowerCase() === email) {
+        role = 'admin';
+      } else if (state.editors.map((x) => x.toLowerCase()).includes(email)) {
+        role = 'editor';
+      } else {
+        alert('This email is not registered as Master Admin or Editor. Ask Master Admin to grant Editor access.');
+        return;
+      }
+
+      state.session = { email, role };
+      saveState();
+      closeAuthModal();
+      renderAll();
+    }
+
+    // فوری ٹیسٹنگ کے لیے ڈیمو لاگ ان فنکشن
+    function quickDemoLogin(role) {
+      if (role === 'admin') {
+        const email = state.masterAdminEmail || 'admin@rajaamirfans.com';
+        if (!state.masterAdminEmail) state.masterAdminEmail = email;
+        state.session = { email, role: 'admin' };
+      } else {
+        const email = state.editors[0] || 'editor@rajaamirfans.com';
+        if (!state.editors.includes(email)) state.editors.push(email);
+        state.session = { email, role: 'editor' };
+      }
+      saveState();
+      closeAuthModal();
+      renderAll();
+    }
+
+    // سیشن ختم کر کے Visitor موڈ میں واپس جانے کا فنکشن
+    function logoutUser() {
+      state.session = null;
+      saveState();
+      renderAll();
+    }
+
+    // رول کے مطابق ورک اسپیس (Admin کے مکمل اختیارات بمقابلہ Editor کے محدود اختیارات) دکھانے کا فنکشن
+    function renderWorkspace() {
+      const badge = document.getElementById('roleBadge');
+      const authBtnText = document.getElementById('authBtnText');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const workspace = document.getElementById('workspaceSection');
+      const adminOnly = document.getElementById('adminOnlyPanel');
+
+      if (!state.session) {
+        badge.textContent = 'Visitor';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+        authBtnText.textContent = 'Admin / Editor';
+        logoutBtn.classList.add('hidden');
+        workspace.classList.add('hidden');
+        adminOnly.classList.add('hidden');
+        return;
+      }
+
+      const isAdmin = state.session.role === 'admin';
+      badge.textContent = isAdmin ? 'Master Admin' : 'Editor';
+      badge.className = isAdmin
+        ? 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40'
+        : 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/40';
+
+      authBtnText.textContent = isAdmin ? 'Admin Active' : 'Editor Active';
+      logoutBtn.classList.remove('hidden');
+      workspace.classList.remove('hidden');
+
+      document.getElementById('currentUserEmailBadge').textContent = `${state.session.email} (${state.session.role.toUpperCase()})`;
+      document.getElementById('workspaceTitle').innerHTML = isAdmin
+        ? '<i class="fa-solid fa-crown text-amber-400"></i> <span>Master Admin Control Panel</span>'
+        : '<i class="fa-solid fa-pen-to-square text-purple-400"></i> <span>Editor Content &amp; Link Panel</span>';
+
+      document.getElementById('workspaceDesc').textContent = isAdmin
+        ? 'Full access: manage top tabs & links, update WhatsApp number, assign/remove editors, and add/delete cards.'
+        : 'Limited access: add or remove content cards and links across tabs. Tab creation/deletion, settings, and role management are restricted to Master Admin.';
+
+      const select = document.getElementById('cardTabSelect');
+      select.innerHTML = state.tabs
+        .filter((t) => !sanitizeUrl(t.externalUrl))
+        .map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.label)}</option>`)
+        .join('');
+
+      if (isAdmin) {
+        adminOnly.classList.remove('hidden');
+        renderAdminTabChips();
+        renderEditorsList();
+      } else {
+        adminOnly.classList.add('hidden');
+      }
+    }
+
+    // ایڈمن پینل میں ٹیبز کی فہرست دکھانے کا فنکشن
+    function renderAdminTabChips() {
+      const box = document.getElementById('adminTabList');
+      box.innerHTML = state.tabs.map((tab) => {
+        const canDelete = state.tabs.length > 1;
+        return `
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200">
+            <i class="${escapeHtml(tab.icon || 'fa-solid fa-folder')} text-cyan-400"></i>
+            <span>${escapeHtml(tab.label)}</span>
+            ${canDelete ? `
+              <button type="button" onclick="deleteTab('${escapeHtml(tab.id)}')" class="text-rose-400 hover:text-rose-300 cursor-pointer" title="Delete Tab">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ایڈیٹرز کی فہرست دکھانے کا فنکشن
+    function renderEditorsList() {
+      const list = document.getElementById('editorsList');
+      if (!state.editors.length) {
+        list.innerHTML = '<p class="text-xs text-slate-400">No editors assigned yet.</p>';
+        return;
+      }
+      list.innerHTML = state.editors.map((email) => `
+        <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+          <span class="text-slate-200 font-medium">${escapeHtml(email)}</span>
+          <button type="button" onclick="removeEditor('${escapeHtml(email)}')"
+                  class="text-rose-400 hover:text-rose-300 font-semibold cursor-pointer">
+            Remove
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // کارڈ شامل کرنے اور حذف کرنے کے فنکشنز (Admin اور Editor دونوں کے لیے)
+    function handleAddCard(e) {
+      e.preventDefault();
+      if (!state.session) return;
+      const tabId = document.getElementById('cardTabSelect').value;
+      const title = document.getElementById('cardTitleInput').value.trim();
+      const linkUrl = document.getElementById('cardLinkInput').value.trim();
+      const linkLabel = document.getElementById('cardLinkLabelInput').value.trim();
+      const desc = document.getElementById('cardDescInput').value.trim();
+      if (!title || !desc) return;
+
+      state.cards.unshift({
+        id: 'card_' + Date.now(),
+        tabId,
+        title,
+        desc,
+        linkUrl,
+        linkLabel: linkLabel || 'Open Link'
+      });
+      state.activeTabId = tabId;
+      saveState();
+      e.target.reset();
+      renderAll();
+    }
+
+    function deleteCard(cardId) {
+      if (!state.session) return;
+      state.cards = state.cards.filter((c) => c.id !== cardId);
+      saveState();
+      renderAll();
+    }
+
+    // صرف Master Admin کے اختیارات: نیا ٹیب، ٹیب ڈیلیٹ، واٹس ایپ نمبر، اور ایڈیٹر مینجمنٹ
+    function handleAddTab(e) {
+      e.preventDefault();
+      if (!state.session || state.session.role !== 'admin') return;
+      const label = document.getElementById('newTabLabel').value.trim();
+      const icon = document.getElementById('newTabIcon').value.trim() || 'fa-solid fa-folder';
+      const externalUrl = document.getElementById('newTabUrl').value.trim();
+      if (!label) return;
+
+      const id = label.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString().slice(-4);
+      state.tabs.push({ id, label, icon, externalUrl });
+      if (!sanitizeUrl(externalUrl)) {
+        state.activeTabId = id;
+      }
+      saveState();
+      e.target.reset();
+      document.getElementById('newTabIcon').value = 'fa-solid fa-folder';
+      renderAll();
+    }
+
+    function deleteTab(tabId) {
+      if (!state.session || state.session.role !== 'admin') return;
+      if (state.tabs.length <= 1) return;
+      state.tabs = state.tabs.filter((t) => t.id !== tabId);
+      state.cards = state.cards.filter((c) => c.tabId !== tabId);
+      if (state.activeTabId === tabId) {
+        state.activeTabId = state.tabs[0].id;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function handleSaveSettings(e) {
+      e.preventDefault();
+      if (!state.session || state.session.role !== 'admin') return;
+      const display = document.getElementById('settingWaDisplay').value.trim();
+      const digits = document.getElementById('settingWaDigits').value.trim().replace(/\D/g, '');
+      if (!display || !digits) return;
+      state.whatsapp = { display, digits };
+      saveState();
+      renderAll();
+    }
+
+    function handleAddEditor(e) {
+      e.preventDefault();
+      if (!state.session || state.session.role !== 'admin') return;
+      const email = document.getElementById('newEditorEmail').value.trim().toLowerCase();
+      if (!email) return;
+      if (state.masterAdminEmail && email === state.masterAdminEmail.toLowerCase()) {
+        alert('This email is already Master Admin.');
+        return;
+      }
+      if (!state.editors.includes(email)) {
+        state.editors.push(email);
+        saveState();
+      }
+      e.target.reset();
+      renderAll();
+    }
+
+    function removeEditor(email) {
+      if (!state.session || state.session.role !== 'admin') return;
+      state.editors = state.editors.filter((x) => x !== email);
+      if (state.session.email === email && state.session.role === 'editor') {
+        state.session = null;
+      }
+      saveState();
+      renderAll();
+    }
+
+    // پورے صفحے کے ڈھانچے کو تازہ (Render) کرنے کا مرکزی فنکشن
+    function renderAll() {
+      syncWhatsappLinks();
+      renderTabStrip();
+      renderActiveTabSection();
+      renderWorkspace();
+      const menuPanel = document.getElementById('stylishMenuPanel');
+      if (menuPanel && !menuPanel.classList.contains('hidden')) {
+        renderStylishMenuItems();
+      }
+    }
+
+    // فوٹر میں موجودہ سال سیٹ کرنا اور پہلی بار صفحہ رینڈر کرنا
+    document.getElementById('yearSpan').textContent = new Date().getFullYear();
+    renderAll();
+  </script>
+</body>
+</html>
