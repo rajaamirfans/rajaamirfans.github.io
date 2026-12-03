@@ -145,7 +145,7 @@
 
       <!-- ہیڈر کے دائیں طرف کے بٹن -->
       <div class="flex items-center gap-2">
-        <a id="headerWhatsappLink" href="https://wa.me/923000000000" target="_blank" rel="noopener noreferrer"
+        <a id="headerWhatsappLink" href="https://wa.me/923277799992" target="_blank" rel="noopener noreferrer"
            class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5 transition">
           <i class="fa-brands fa-whatsapp text-sm"></i>
           <span class="hidden sm:inline">WhatsApp</span>
@@ -257,9 +257,9 @@
                 <div class="text-xs uppercase tracking-wider font-bold text-emerald-300">
                   WhatsApp Direct
                 </div>
-                <a id="coinWhatsappLink" href="https://wa.me/923000000000" target="_blank" rel="noopener noreferrer"
+                <a id="coinWhatsappLink" href="https://wa.me/923277799992" target="_blank" rel="noopener noreferrer"
                    class="mt-1.5 text-sm sm:text-base font-extrabold text-white hover:text-emerald-200 underline decoration-emerald-400/60 break-all">
-                  +92 300 0000000
+                  +92 3277799992
                 </a>
                 <span class="mt-2 text-[11px] text-emerald-200/80">
                   Tap to Chat
@@ -373,7 +373,7 @@
           </h4>
           <form onsubmit="handleSaveSettings(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Display Number (e.g. +92 300 1234567)</label>
+              <label class="block text-xs text-slate-400 mb-1">Display Number (e.g. +92 327 7799992)</label>
               <input id="settingWaDisplay" type="text" required
                      class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
             </div>
@@ -473,8 +473,8 @@
       editors: [],
       session: null,
       whatsapp: {
-        display: '+92 300 0000000',
-        digits: '923000000000'
+        display: '+92 327 7799992',
+        digits: '923277799992'
       },
       activeTabId: 'bio-data',
       tabs: [
@@ -731,8 +731,8 @@
 
     // ہیڈر اور 3D دائرے کے واٹس ایپ نمبر و لنک کو ہم آہنگ کرنے کا فنکشن
     function syncWhatsappLinks() {
-      const cleanDigits = (state.whatsapp.digits || '923000000000').replace(/\D/g, '') || '923000000000';
-      const displayText = state.whatsapp.display || '+92 300 0000000';
+      const cleanDigits = (state.whatsapp.digits || '923277799992').replace(/\D/g, '') || '923277799992';
+      const displayText = state.whatsapp.display || '+92 327 7799992';
       const waHref = `https://wa.me/${cleanDigits}`;
 
       document.getElementById('headerWhatsappLink').href = waHref;
@@ -783,7 +783,7 @@
     // فوری ٹیسٹنگ کے لیے ڈیمو لاگ ان فنکشن
     function quickDemoLogin(role) {
       if (role === 'admin') {
-        const email = state.masterAdminEmail || 'admin@rajaamirfans.com';
+        const email = state.masterAdminEmail || 'rajaamirfans@gmail.com';
         if (!state.masterAdminEmail) state.masterAdminEmail = email;
         state.session = { email, role: 'admin' };
       } else {
